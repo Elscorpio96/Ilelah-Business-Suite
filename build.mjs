@@ -31,7 +31,7 @@ await build({
   loader: { ".woff2": "file", ".woff": "file" },
   assetNames: "fonts/[name]-[hash]",
   jsx: "transform",
-  define: { "process.env.NODE_ENV": '"production"', __CLOUD__: JSON.stringify(CLOUD_CFG) },
+  define: { "process.env.NODE_ENV": '"production"', __CLOUD__: JSON.stringify(CLOUD_CFG), __EDITION__: JSON.stringify(process.env.IBS_EDITION || "") },
   target: ["chrome90"],
   logLevel: "info",
 });
@@ -42,7 +42,7 @@ writeFileSync("www/index.html", `<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#FFFFFF" />
-<title>Ilelah Business Suite</title>
+<title>${process.env.IBS_EDITION === "tailor" ? "Ilelah Tailor" : "Ilelah Business Suite"}</title>
 <link rel="stylesheet" href="app.css" />
 </head>
 <body>

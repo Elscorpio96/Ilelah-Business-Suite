@@ -11,6 +11,8 @@ import { renderReceiptPng } from "./receipt-image.js";
 import { repriceSale, reviseSale, applyDetails, stockDiffs } from "./saleedit.js";
 import { getUi, setUi, applyUi, THEMES, TEXT_SIZES } from "./appearance.js";
 import { LOGO_MARK } from "./logo.js";
+const TAILOR = typeof __EDITION__ !== "undefined" && __EDITION__ === "tailor";
+const APP_NAME = TAILOR ? "Ilelah Tailor" : "Ilelah Business Suite";   // Ilelah Tailor build: adds Services (sewing, designs...) that are not stock
 import { ReceiptSheet, TestStrip, ReceiptPageStyle, Logo as ReceiptLogo, PAPERS, TEMPLATES, paperOf, printWidthOf, prepareLogo } from "./receipt-sheet.jsx";
 import { hasPin, setPin, clearPin, isLockedFlag, setLockedFlag } from "./security.js";
 import { LockScreen, OwnerApproval, PinSetup } from "./security.jsx";
@@ -35,7 +37,7 @@ import {
   Users, LogOut, Lock, UserIcon, SettingsIcon, CreditIcon, BranchIcon, DownloadIcon, UploadIcon, CameraIcon, DayIcon, MoreIcon,
   House, ChartColumn, Wallet, PrinterIcon, MessageCircle, MessageSquare, Star, ChevronRight, ChevronLeft, ArrowLeft,
   Eye, EyeOff, Trash2, Minus, ScanBarcode, Flashlight, Banknote, TrendingUp, TrendingDown, Boxes, FileSpreadsheet, ShieldCheck,
-  Info, CircleCheck, CircleAlert, Phone, Calendar, ChevronDown, Tag, Clock, Inbox, PackageOpen, ArrowUpRight, ArrowDownRight,
+  Info, CircleCheck, CircleAlert, Phone, Calendar, ChevronDown, Tag, Clock, Inbox, Scissors, PackageOpen, ArrowUpRight, ArrowDownRight,
   Bluetooth, KeyRound, Share2, Copy, RefreshCw, Save, Building2, UserPlus, HandCoins, ReceiptText, History, Pause, CalendarDays, CircleX,
   ListFilter, Layers, ImageIcon, Zap, BadgeCheck, Smartphone, FileText, ShoppingBag, Wifi, Bell,
   Avatar, Badge, Spinner, Button, IconButton, Toggle, Segmented, Chips, SectionHeader, EmptyState, List, Row, StatTile, Field, Modal, Toast, ConfirmModal,
@@ -575,7 +577,7 @@ function ActivationScreen({ reason, onActivated }) {
   const copyId = async () => {
     try { await navigator.clipboard.writeText(deviceId); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch (e) {}
   };
-  const sendId = () => shareText(`My ${LICENSE_CONFIG.productName} Device ID: ${deviceId}`);
+  const sendId = () => shareText(`My ${TAILOR ? APP_NAME : LICENSE_CONFIG.productName} Device ID: ${deviceId}`);
 
   return (
     <div style={styles.app}>
@@ -585,7 +587,7 @@ function ActivationScreen({ reason, onActivated }) {
           <div style={styles.loginBrandRow}>
             <img src={LOGO_MARK} alt="" style={styles.brandMark} />
             <div>
-              <div style={styles.brandName}>{LICENSE_CONFIG.productName}</div>
+              <div style={styles.brandName}>{TAILOR ? APP_NAME : LICENSE_CONFIG.productName}</div>
               <div style={styles.brandSub}>Activation</div>
             </div>
           </div>
@@ -646,7 +648,7 @@ function LoginScreen({ onLogin, errorMessage, license }) {
         <div style={styles.loginBrandRow}>
           <img src={LOGO_MARK} alt="" style={styles.brandMark} />
           <div>
-            <div style={styles.brandName}>Ilelah Business Suite</div>
+            <div style={styles.brandName}>{APP_NAME}</div>
             <div style={styles.brandSub}>Sales, stock and credit</div>
           </div>
         </div>
@@ -849,7 +851,7 @@ function TopBar({ tab, setTab, lowStockCount, currentUser, onLogout, isAdmin, br
       <header className="appbar">
         <div className="appbar-brand">
           <img src={LOGO_MARK} alt="" style={{ ...styles.brandMark, width: 36, height: 36, borderRadius: 11 }} />
-          <div style={{ ...styles.brandName, fontSize: 16 }}>Ilelah Business Suite</div>
+          <div style={{ ...styles.brandName, fontSize: 16 }}>{APP_NAME}</div>
         </div>
         <div className="appbar-titles">
           <div className="appbar-title">{title}</div>
@@ -883,7 +885,7 @@ function TopBar({ tab, setTab, lowStockCount, currentUser, onLogout, isAdmin, br
         </div>
         <div className="side-foot">
           <button type="button" onClick={() => setKeysOpen(true)}><Info size={17} /> Keyboard shortcuts<span style={{ marginLeft: "auto", opacity: .6 }}>F1</span></button>
-          <div className="ver">{LICENSE_CONFIG.productName} · v1.19 for Windows</div>
+          <div className="ver">{TAILOR ? APP_NAME : LICENSE_CONFIG.productName} · v1.20.1 for Windows</div>
         </div>
       </header>
 
@@ -2025,6 +2027,17 @@ function Checkout({ products, setProducts, sales, setSales, customers, setCustom
   const [quickMore, setQuickMore] = useState(false);
   const [browse, setBrowse] = useState("quick");
   const [qtyDraft, setQtyDraft] = useState({});
+  const svcOn = TAILOR && !ctx.cloudOn;
+  const services = (settings && Array.isArray(settings.services) ? settings.services : []);
+  const [sellMode, setSellMode] = useState("items");   // "items" | "services" (Tailor edition)
+  const addService = (sv) => {
+    setCart((c) => {
+      const ex = c.find((i) => i.id === sv.id);
+      if (ex) return c.map((i) => (i.id === sv.id ? { ...i, qty: i.qty + 1 } : i));
+      return [...c, { id: sv.id, name: sv.name, price: Number(sv.price) || 0, cost: 0, qty: 1, stock: 1e9, service: true }];
+    });
+    flashAdded(sv.name);
+  };
   const [cat, setCat] = useState("");   // "" = no category filter; "__none" = items without a category
   const cats = useMemo(() => { const m = {}; products.forEach((p) => { const c = (p.category || "").trim(); if (c) m[c] = (m[c] || 0) + 1; }); return Object.keys(m).sort((a, b) => a.localeCompare(b)).map((c) => [c, c, m[c]]); }, [products]);
   const uncat = useMemo(() => products.filter((p) => !(p.category || "").trim()).length, [products]);
@@ -2143,7 +2156,7 @@ function Checkout({ products, setProducts, sales, setSales, customers, setCustom
   const resumeHeld = (h) => {
     if (cart.length > 0) { showToast("Hold or finish the sale on screen first.", "err"); return; }
     let trimmed = 0;
-    const back = h.cart.map((i) => { const pr = products.find((x) => x.id === i.id); if (!pr) { trimmed++; return null; } const st = getStock(pr, activeBranchId); const q = Math.min(i.qty, st); if (q < i.qty) trimmed++; return q > 0 ? { ...i, qty: q, stock: st, cost: pr.cost } : null; }).filter(Boolean);
+    const back = h.cart.map((i) => { if (i.service) return i; const pr = products.find((x) => x.id === i.id); if (!pr) { trimmed++; return null; } const st = getStock(pr, activeBranchId); const q = Math.min(i.qty, st); if (q < i.qty) trimmed++; return q > 0 ? { ...i, qty: q, stock: st, cost: pr.cost } : null; }).filter(Boolean);
     setCart(back); setCustomerName(h.customerName || ""); setCustomerPhone(h.customerPhone || ""); setAmountTendered(h.amountTendered || ""); setPaymentType(h.paymentType || "cash"); setDueDate(h.dueDate || "");
     autoDisc.current = null; setSaleDisc(h.saleDisc || { mode: "pct", text: "" });
     setHeld(held.filter((x) => x.id !== h.id)); setHeldOpen(false); setCartOpen(true);
@@ -2290,7 +2303,26 @@ function Checkout({ products, setProducts, sales, setSales, customers, setCustom
             })}
           </List>
         )}
-        {results.length === 0 && !query.trim() && (
+        {svcOn && (
+          <div style={{ marginBottom: 10 }}>
+            <Segmented value={sellMode} onChange={setSellMode} options={[["items", "Materials / items"], ["services", `Services (${services.length})`]]} />
+          </div>
+        )}
+        {svcOn && sellMode === "services" && (
+          services.length === 0 ? (
+            <EmptyState icon={Scissors} title="No services yet" text="Add your services (sewing, designs, alterations) in Settings → Services." />
+          ) : (
+            <List wide>
+              {services.map((sv) => {
+                const inCart = (cart.find((i) => i.id === sv.id) || {}).qty || 0;
+                return <Row key={sv.id} onClick={() => addService(sv)} lead={inCart ? <b>{inCart}</b> : <Plus size={20} />}
+                  leadTone={inCart ? { background: colors.primary, color: "var(--on-primary)" } : null}
+                  title={sv.name} sub="Service" value={money(Number(sv.price) || 0)} />;
+              })}
+            </List>
+          )
+        )}
+        {results.length === 0 && !query.trim() && !(svcOn && sellMode === "services") && (
           <div>
             <SectionHeader title={catActive ? (catActive === "__none" ? "No category" : catActive) : browse === "quick" ? "Quick sale" : "All items"} action={products.length > 0 ? <div style={{ width: 190 }}><Segmented value={browse} onChange={setBrowse} options={[["quick", "Quick"], ["all", `All (${products.length})`]]} /></div> : null} />
             {cats.length > 0 && (
@@ -3933,7 +3965,10 @@ function ShopSettings({ settings, setSettings, showToast, branches, setBranches,
 
   const save = () => {
     if (!form.shopName.trim()) { showToast("Shop name is required.", "err"); return; }
-    setSettings(form);
+    const svc = (form.services || []).filter((x) => String(x.name || "").trim()).map((x) => ({ id: x.id, name: String(x.name).trim(), price: Math.max(0, Number(x.price) || 0) }));
+    const clean = form.services ? { ...form, services: svc } : form;
+    setForm(clean);
+    setSettings(clean);
     showToast("Saved. Your receipt design, paper size and logo will be used on the next receipt.");
   };
 
@@ -4025,6 +4060,20 @@ function ShopSettings({ settings, setSettings, showToast, branches, setBranches,
             <Field label="Phone number(s)">
               <input style={styles.input} inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="e.g. 08169500844" />
             </Field>
+            {TAILOR && !cloudOn && (
+              <div style={{ borderTop: `1px solid ${colors.line}`, paddingTop: 14, marginTop: 4 }}>
+                <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 2 }}>Services</div>
+                <div style={{ fontSize: 12.5, color: colors.inkSoft, marginBottom: 10 }}>Sewing, designs, alterations and other work you charge for. They are sold on the Sell page under Services, and they never touch your stock. Press Save shop details when done.</div>
+                {(form.services || []).map((sv, i) => (
+                  <div key={sv.id} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "center" }}>
+                    <input style={{ ...styles.input, flex: 2 }} placeholder="Service name" value={sv.name} onChange={(e) => setForm({ ...form, services: form.services.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
+                    <input style={{ ...styles.input, flex: 1, minWidth: 90 }} type="number" inputMode="decimal" min="0" placeholder="Price" value={sv.price === 0 ? "" : sv.price} onChange={(e) => setForm({ ...form, services: form.services.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)) })} />
+                    <IconButton icon={Trash2} label={`Remove ${sv.name || "service"}`} size={18} onClick={() => setForm({ ...form, services: form.services.filter((_, j) => j !== i) })} />
+                  </div>
+                ))}
+                <Button small variant="secondary" icon={Plus} onClick={() => setForm({ ...form, services: [...(form.services || []), { id: "svc-" + uid(), name: "", price: "" }] })}>Add service</Button>
+              </div>
+            )}
             <div style={{ borderTop: `1px solid ${colors.line}`, paddingTop: 14, marginTop: 4 }}>
               <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 2 }}>Receipt look</div>
               <div style={{ fontSize: 12.5, color: colors.inkSoft, marginBottom: 10 }}>Choose the design, the paper you print on, and add your business logo.</div>

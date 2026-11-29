@@ -6,7 +6,7 @@ import {
   Download as DownloadIcon, Upload as UploadIcon, Camera as CameraIcon, CalendarCheck as DayIcon, Ellipsis as MoreIcon,
   House, ChartColumn, Wallet, Printer as PrinterIcon, MessageCircle, MessageSquare, Star, ChevronRight, ChevronLeft, ArrowLeft,
   Eye, EyeOff, Trash2, Minus, ScanBarcode, Flashlight, Banknote, TrendingUp, TrendingDown, Boxes, FileSpreadsheet, ShieldCheck,
-  Info, CircleCheck, CircleAlert, Phone, Calendar, ChevronDown, Tag, Clock, Inbox, PackageOpen, ArrowUpRight, ArrowDownRight,
+  Info, CircleCheck, CircleAlert, Phone, Calendar, ChevronDown, Tag, Clock, Inbox, Scissors, PackageOpen, ArrowUpRight, ArrowDownRight,
   Bluetooth, KeyRound, Share2, Copy, RefreshCw, Save, Building2, UserPlus, HandCoins, ReceiptText, CalendarDays, CircleX,
   Pause, History, ListFilter, Layers, Image as ImageIcon, Zap, BadgeCheck, Smartphone, FileText, ShoppingBag, Wifi, Bell,
 } from "lucide-react";
@@ -18,7 +18,7 @@ export {
   Users, LogOut, Lock, UserIcon, SettingsIcon, CreditIcon, BranchIcon, DownloadIcon, UploadIcon, CameraIcon, DayIcon, MoreIcon,
   House, ChartColumn, Wallet, PrinterIcon, MessageCircle, MessageSquare, Star, ChevronRight, ChevronLeft, ArrowLeft,
   Eye, EyeOff, Trash2, Minus, ScanBarcode, Flashlight, Banknote, TrendingUp, TrendingDown, Boxes, FileSpreadsheet, ShieldCheck,
-  Info, CircleCheck, CircleAlert, Phone, Calendar, ChevronDown, Tag, Clock, Inbox, PackageOpen, ArrowUpRight, ArrowDownRight,
+  Info, CircleCheck, CircleAlert, Phone, Calendar, ChevronDown, Tag, Clock, Inbox, Scissors, PackageOpen, ArrowUpRight, ArrowDownRight,
   Bluetooth, KeyRound, Share2, Copy, RefreshCw, Save, Building2, UserPlus, HandCoins, ReceiptText, CalendarDays, CircleX,
   Pause, History, ListFilter, Layers, ImageIcon, Zap, BadgeCheck, Smartphone, FileText, ShoppingBag, Wifi, Bell,
 };
