@@ -16,7 +16,7 @@ app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 420, minHeight: 600,
-    backgroundColor: "#F5F7FA", title: "Ilelah Business Suite", autoHideMenuBar: true,
+    backgroundColor: "#F5F7FA", title: app.getName(), autoHideMenuBar: true,
     icon: app.isPackaged ? path.join(process.resourcesPath, "icon.ico") : path.join(__dirname, "build", "icon.png"),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, "preload.js") },
   });

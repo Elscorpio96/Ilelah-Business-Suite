@@ -197,3 +197,10 @@ Phones only accept an in-place update when the APK is signed with the SAME key a
 
 ## 23. v1.20.1: printer test strip
 Settings -> Receipt look -> **Print test strip (ruler)** prints a box exactly as wide as the print width with a millimetre ruler. It uses the paper size / Receipt width / Move left values typed on screen (no need to save first). If the right line is missing, make the width smaller; if there is a gap on the left, put a minus number in Move left. Windows printer preferences must also be set to the 80 mm roll size with margins 0 and scale 100%. Also in this release: History search looks through all dates (+ "All time"), receipts show "Cash given back" after a return, Bluetooth printer prints 1½ / ¼ / ¾ as "1 1/2" etc. instead of "?".
+
+## 24. Ilelah Tailor edition (for tailoring shops)
+A separate Windows app built from the same code: `sh desktop/build-tailor.sh` (needs `npm install` in desktop/ and makensis). Output: `desktop/Ilelah-Tailor-Setup-<ver>.exe`.
+* Own name ("Ilelah Tailor"), install folder, shortcuts and data folder, so it never mixes with the normal Ilelah Business Suite on the same PC. It needs its own activation: send the Device ID shown on its activation screen, and generate the code with the usual licence generator.
+* **Services:** Settings -> Services: add sewing, designs, alterations with a price each. On the Sell page, switch from "Materials / items" to "Services" and tap a service to add it. Services never touch stock (no stock count, no low-stock warnings, nothing to restock on returns). The price can still be changed on the cart line. Deposit then balance works through the normal "On credit" sale.
+* Services are Local mode only (the Tailor app is not meant to be switched to Cloud). The service list is saved in the shop settings, so it is included in backups.
+* The normal Business Suite build is unchanged: the Services feature only exists when built with IBS_EDITION=tailor.
