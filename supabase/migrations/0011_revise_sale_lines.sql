@@ -17,7 +17,7 @@ begin
   if s.status <> 'completed' or exists (select 1 from refunds where sale_id = p_sale) then raise exception 'sale_not_editable'; end if;
 
   create temp table if not exists _rev_lines (product_id uuid, qty numeric, unit_price numeric, discount numeric) on commit drop;
-  delete from _rev_lines;
+  delete from _rev_lines where true;   -- Supabase blocks DELETE without WHERE (pg_safeupdate)
   insert into _rev_lines select x.product_id, x.qty, x.unit_price, coalesce(x.discount, 0)
     from jsonb_to_recordset(p_lines) as x(product_id uuid, qty numeric, unit_price numeric, discount numeric);
   select count(*) into v_n from _rev_lines;
